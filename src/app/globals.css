@@ -1,26 +1,281 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Warm parchment-inspired palette for writers */
+  --color-ink: #1a1814;
+  --color-ink-light: #3d3830;
+  --color-ink-muted: #6b6356;
+  --color-parchment: #f7f3eb;
+  --color-parchment-dark: #ebe5d8;
+  --color-parchment-darker: #d9d0be;
+  --color-gold: #c9a227;
+  --color-gold-light: #e6c85c;
+  --color-gold-dark: #a17f1a;
+  --color-crimson: #8b2635;
+  --color-crimson-light: #b33d4d;
+  --color-forest: #2d4a3e;
+  --color-forest-light: #3d6454;
+  --color-navy: #1e3a5f;
+  --color-navy-light: #2d5280;
+  
+  /* Semantic colors */
+  --background: var(--color-parchment);
+  --foreground: var(--color-ink);
+  --card: #ffffff;
+  --card-foreground: var(--color-ink);
+  --primary: var(--color-gold-dark);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-parchment-dark);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-parchment-darker);
+  --muted-foreground: var(--color-ink-muted);
+  --accent: var(--color-crimson);
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --border: var(--color-parchment-darker);
+  --input: var(--color-parchment-dark);
+  --ring: var(--color-gold);
+  
+  /* Entity type colors */
+  --entity-character: var(--color-crimson);
+  --entity-location: var(--color-forest);
+  --entity-faction: var(--color-navy);
+  --entity-item: var(--color-gold-dark);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Crimson Pro', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--border);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-parchment-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-parchment-darker);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-muted);
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Selection */
+::selection {
+  background: var(--color-gold-light);
+  color: var(--color-ink);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease-out forwards;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out forwards;
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s ease-in-out infinite;
+}
+
+/* Stagger animations */
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.1s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.2s; }
+.stagger-5 { animation-delay: 0.25s; }
+
+/* Card hover effects */
+.card-hover {
+  transition: all 0.2s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px rgba(26, 24, 20, 0.15);
+}
+
+/* Decorative elements */
+.ornament::before {
+  content: '❧';
+  display: block;
+  text-align: center;
+  color: var(--color-gold);
+  font-size: 1.5rem;
+  margin: 1rem 0;
+}
+
+/* Gradient backgrounds */
+.bg-parchment-gradient {
+  background: linear-gradient(
+    180deg,
+    var(--color-parchment) 0%,
+    var(--color-parchment-dark) 100%
+  );
+}
+
+.bg-ink-gradient {
+  background: linear-gradient(
+    135deg,
+    var(--color-ink) 0%,
+    var(--color-ink-light) 100%
+  );
+}
+
+/* Entity type badges */
+.entity-badge-character {
+  background: var(--entity-character);
+  color: white;
+}
+
+.entity-badge-location {
+  background: var(--entity-location);
+  color: white;
+}
+
+.entity-badge-faction {
+  background: var(--entity-faction);
+  color: white;
+}
+
+.entity-badge-item {
+  background: var(--entity-item);
+  color: white;
+}
+
+/* Prose styling for descriptions */
+.prose-lore {
+  max-width: 65ch;
+}
+
+.prose-lore p {
+  margin-bottom: 1em;
+}
+
+.prose-lore p:first-child::first-letter {
+  font-family: 'Playfair Display', serif;
+  font-size: 3em;
+  float: left;
+  line-height: 0.8;
+  margin-right: 0.1em;
+  margin-top: 0.1em;
+  color: var(--color-gold-dark);
+}
+
+/* Input styling */
+input, textarea, select {
+  font-family: inherit;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+/* Button base */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border-radius: 0.375rem;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--color-gold-dark);
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-gold);
+}
+
+.btn-secondary {
+  background: var(--color-parchment-dark);
+  color: var(--color-ink);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--color-parchment-darker);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-ink-muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-parchment-dark);
+  color: var(--color-ink);
+}
+
+.btn-danger {
+  background: var(--destructive);
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #b91c1c;
 }
