@@ -29,16 +29,19 @@ export function ThemeSwitcher() {
     setIsOpen(false);
   };
 
+  const currentThemeData = themes.find(t => t.id === currentTheme);
+
   return (
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] hover:border-[var(--border-medium)] transition-all"
+        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg bg-[var(--bg-secondary)] border border-[var(--border-light)] hover:border-[var(--border-medium)] transition-all text-left"
         title="Change theme"
       >
-        <Palette className="h-4 w-4 text-[var(--text-muted)]" />
-        <span className="text-sm text-[var(--text-secondary)]">
-          {themes.find(t => t.id === currentTheme)?.icon}
+        <Palette className="h-4 w-4 text-[var(--accent-primary)]" />
+        <span className="text-lg">{currentThemeData?.icon}</span>
+        <span className="text-sm text-[var(--text-secondary)] truncate flex-1">
+          {currentThemeData?.name}
         </span>
       </button>
 
@@ -48,7 +51,8 @@ export function ThemeSwitcher() {
             className="fixed inset-0 z-40" 
             onClick={() => setIsOpen(false)} 
           />
-          <div className="absolute right-0 top-full mt-2 z-50 p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-light)] shadow-lg min-w-[200px] animate-scale-in">
+          {/* Opens UPWARD since we're at the bottom of sidebar */}
+          <div className="absolute left-0 right-0 bottom-full mb-2 z-50 p-2 rounded-xl bg-[var(--bg-card)] border border-[var(--border-light)] shadow-lg animate-scale-in">
             <p className="px-3 py-2 text-xs font-medium text-[var(--text-muted)] uppercase tracking-wider">
               Choose Your Vibe
             </p>

@@ -183,10 +183,7 @@ export function Sidebar({ worldId, worldName }: SidebarProps) {
 
       {/* Footer */}
       <div className="p-4 border-t border-[var(--border-light)] space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-[var(--text-muted)]">Theme</span>
-          <ThemeSwitcher />
-        </div>
+        <ThemeSwitcher />
         <button
           onClick={handleLogout}
           className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-[var(--text-muted)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] w-full transition-all"
