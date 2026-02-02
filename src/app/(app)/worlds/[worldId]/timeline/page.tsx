@@ -2,168 +2,152 @@ import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import { Sidebar } from '@/components/Sidebar';
-import { Clock, Plus, Users, MapPin, Shield, Package } from 'lucide-react';
-import type { Entity, EntityType, World, TimelineEvent } from '@/types/database';
+import { Clock, Plus, ChevronRight, Sparkles, Calendar, Users, MapPin, Shield, Package } from 'lucide-react';
 
-interface TimelinePageProps {
-  params: Promise<{ worldId: string }>;
-}
-
-const entityTypeConfig = {
-  character: { icon: Users, color: 'var(--entity-character)' },
-  location: { icon: MapPin, color: 'var(--entity-location)' },
-  faction: { icon: Shield, color: 'var(--entity-faction)' },
-  item: { icon: Package, color: 'var(--entity-item)' },
+const entityIcons: Record<string, React.ComponentType<{ className?: string }>> = {
+  character: Users,
+  location: MapPin,
+  faction: Shield,
+  item: Package,
 };
 
-export default async function TimelinePage({ params }: TimelinePageProps) {
+export default async function TimelinePage({ params }: { params: Promise<{ worldId: string }> }) {
   const { worldId } = await params;
   const supabase = await createClient();
   
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) {
-    redirect('/login');
-  }
+  if (!user) redirect('/login');
 
-  const { data: worldData } = await supabase
+  const { data: world, error: worldError } = await supabase
     .from('worlds')
     .select('*')
     .eq('id', worldId)
     .single();
 
-  if (!worldData) {
-    notFound();
-  }
-  const world = worldData as World;
+  if (worldError || !world) notFound();
 
-  const { data: eventsData } = await supabase
+  const { data: events } = await supabase
     .from('events')
-    .select('*')
+    .select(`
+      *,
+      event_entities:event_entities(
+        entity:entity_id(id, name, type)
+      )
+    `)
     .eq('world_id', worldId)
-    .order('sort_order', { ascending: true });
-
-  const { data: entitiesData } = await supabase
-    .from('entities')
-    .select('*')
-    .eq('world_id', worldId);
-
-  const events = (eventsData || []) as TimelineEvent[];
-  const entities = (entitiesData || []) as Entity[];
-
-  const entityMap = new Map<string, Entity>();
-  entities.forEach(e => entityMap.set(e.id, e));
+    .order('date_label', { ascending: true });
 
   return (
-    <div className="flex">
-      <Sidebar worldId={world.id} worldName={world.name} />
-      
+    <div className="flex min-h-screen bg-[var(--bg-primary)]">
+      <Sidebar worldId={worldId} worldName={world.name} />
       <main className="flex-1 ml-64 p-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[var(--color-ink)] flex items-center justify-center">
-              <Clock className="h-5 w-5 text-[var(--color-gold)]" />
+        <div className="max-w-4xl mx-auto">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-10 animate-fade-in-up">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-xl bg-[var(--text-primary)] flex items-center justify-center shadow-lg">
+                <Clock className="h-7 w-7 text-[var(--bg-primary)]" />
+              </div>
+              <div>
+                <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)]">
+                  Timeline
+                </h1>
+                <p className="text-[var(--text-muted)]">
+                  {events?.length || 0} events in {world.name}
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 className="font-display text-2xl font-semibold text-[var(--color-ink)]">
-                Timeline
-              </h1>
-              <p className="text-sm text-[var(--color-ink-muted)]">
-                {events.length} events
-              </p>
-            </div>
-          </div>
-          <Link href={`/worlds/${worldId}/timeline/new`} className="btn btn-primary">
-            <Plus className="h-4 w-4" />
-            Add Event
-          </Link>
-        </div>
-
-        {/* Empty State */}
-        {events.length === 0 && (
-          <div className="bg-white rounded-xl border border-[var(--border)] p-12 text-center">
-            <div className="w-16 h-16 rounded-full bg-[var(--color-parchment-dark)] flex items-center justify-center mx-auto mb-6">
-              <Clock className="h-8 w-8 text-[var(--color-ink-muted)]" />
-            </div>
-            <h2 className="font-display text-xl font-semibold text-[var(--color-ink)] mb-2">
-              No Timeline Events Yet
-            </h2>
-            <p className="text-[var(--color-ink-muted)] max-w-md mx-auto mb-6">
-              Chronicle the history of your world. Add key events, eras, and turning points.
-            </p>
-            <Link href={`/worlds/${worldId}/timeline/new`} className="btn btn-primary">
-              <Plus className="h-4 w-4" />
-              Create First Event
+            <Link
+              href={`/worlds/${worldId}/timeline/new`}
+              className="btn btn-primary magic-glow"
+            >
+              <Plus className="h-5 w-5" />
+              New Event
             </Link>
           </div>
-        )}
 
-        {/* Timeline */}
-        {events.length > 0 && (
-          <div className="relative">
-            {/* Timeline line */}
-            <div className="absolute left-8 top-0 bottom-0 w-0.5 bg-gradient-to-b from-[var(--color-gold)] via-[var(--color-gold-dark)] to-[var(--color-ink-muted)]" />
-
-            <div className="space-y-6">
-              {events.map((event, index) => {
-                const linkedEntities = (event.entity_ids || [])
-                  .map(id => entityMap.get(id))
-                  .filter(Boolean) as Entity[];
-
-                return (
-                  <div 
-                    key={event.id} 
-                    className="relative pl-20 animate-fade-in opacity-0"
-                    style={{ animationDelay: `${index * 0.05}s` }}
+          {/* Timeline */}
+          {!events || events.length === 0 ? (
+            <div className="text-center py-20 animate-fade-in-up delay-1">
+              <div className="w-24 h-24 rounded-2xl bg-[var(--bg-secondary)] flex items-center justify-center mx-auto mb-6">
+                <Clock className="h-12 w-12 text-[var(--text-muted)]" />
+              </div>
+              <h2 className="font-serif text-2xl font-semibold text-[var(--text-primary)] mb-3">
+                No Events Yet
+              </h2>
+              <p className="text-[var(--text-muted)] mb-8 max-w-md mx-auto">
+                Every world has a history. Chronicle the pivotal moments that shaped your universe.
+              </p>
+              <Link
+                href={`/worlds/${worldId}/timeline/new`}
+                className="btn btn-primary magic-glow text-lg px-8 py-3"
+              >
+                <Sparkles className="h-5 w-5" />
+                Add Your First Event
+              </Link>
+            </div>
+          ) : (
+            <div className="relative">
+              {/* Timeline line */}
+              <div className="timeline-line" />
+              
+              <div className="space-y-8 ml-12">
+                {events.map((event, index) => (
+                  <Link
+                    key={event.id}
+                    href={`/worlds/${worldId}/timeline/${event.id}`}
+                    className={`group block relative animate-fade-in-up delay-${Math.min(index + 1, 8)}`}
                   >
                     {/* Timeline dot */}
-                    <div className="absolute left-6 top-6 w-5 h-5 rounded-full bg-[var(--color-gold)] border-4 border-[var(--background)] shadow-sm" />
+                    <div className="timeline-dot -left-12" />
                     
-                    <Link
-                      href={`/worlds/${worldId}/timeline/${event.id}`}
-                      className="block bg-white rounded-xl border border-[var(--border)] p-6 card-hover"
-                    >
-                      <div className="flex items-start justify-between mb-3">
-                        <div>
-                          <span className="inline-block px-3 py-1 bg-[var(--color-gold-light)] text-[var(--color-gold-dark)] text-sm font-medium rounded-full mb-2">
-                            {event.date_label}
-                          </span>
-                          <h3 className="font-display text-xl font-semibold text-[var(--color-ink)]">
-                            {event.title}
-                          </h3>
-                        </div>
+                    <div className="card p-6 card-hover">
+                      {/* Date badge */}
+                      <div className="flex items-center gap-2 mb-3">
+                        <Calendar className="h-4 w-4 text-[var(--accent-primary)]" />
+                        <span className="text-sm font-medium text-[var(--accent-primary)]">
+                          {event.date_label}
+                        </span>
                       </div>
-
+                      
+                      {/* Title */}
+                      <h3 className="font-serif text-xl font-semibold text-[var(--text-primary)] mb-2 group-hover:text-[var(--accent-primary)] transition-colors flex items-center justify-between">
+                        {event.title || 'Untitled Event'}
+                        <ChevronRight className="h-5 w-5 text-[var(--text-muted)] group-hover:translate-x-1 transition-transform" />
+                      </h3>
+                      
+                      {/* Description */}
                       {event.description && (
-                        <p className="text-[var(--color-ink-muted)] mb-4 line-clamp-3">
+                        <p className="text-[var(--text-muted)] mb-4 line-clamp-2">
                           {event.description}
                         </p>
                       )}
-
-                      {linkedEntities.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
-                          {linkedEntities.map((entity) => {
-                            const config = entityTypeConfig[entity.type as EntityType];
-                            const Icon = config.icon;
+                      
+                      {/* Linked entities */}
+                      {event.event_entities && event.event_entities.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-3 border-t border-[var(--border-light)]">
+                          {event.event_entities.map((ee: { entity: { id: string; name: string; type: string } | null }) => {
+                            if (!ee.entity) return null;
+                            const Icon = entityIcons[ee.entity.type] || Users;
                             return (
                               <span
-                                key={entity.id}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--color-parchment)] rounded-full text-sm"
+                                key={ee.entity.id}
+                                className={`entity-badge entity-badge-${ee.entity.type}`}
                               >
-                                <Icon className="h-3.5 w-3.5" style={{ color: config.color }} />
-                                {entity.name}
+                                <Icon className="h-3 w-3" />
+                                {ee.entity.name}
                               </span>
                             );
                           })}
                         </div>
                       )}
-                    </Link>
-                  </div>
-                );
-              })}
+                    </div>
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </main>
     </div>
   );

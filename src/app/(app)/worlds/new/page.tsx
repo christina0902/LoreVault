@@ -2,35 +2,33 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { Sidebar } from '@/components/Sidebar';
-import { ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import { Globe, Sparkles, Loader2, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 
 const genres = [
   'Fantasy',
   'Sci-Fi',
+  'Steampunk',
   'Horror',
   'Romance',
-  'Mystery',
   'Historical',
   'Urban Fantasy',
-  'Steampunk',
   'Post-Apocalyptic',
   'Mythology',
+  'Other'
 ];
 
 const tones = [
-  'Dark and Gritty',
-  'Whimsical',
-  'Epic',
-  'Intimate',
-  'Mysterious',
-  'Hopeful',
-  'Tragic',
-  'Comedic',
-  'Suspenseful',
-  'Romantic',
+  'Epic & Sweeping',
+  'Dark & Gritty',
+  'Light & Whimsical',
+  'Mystery & Intrigue',
+  'Romantic & Dramatic',
+  'Action-Packed',
+  'Philosophical',
+  'Cozy & Comforting'
 ];
 
 export default function NewWorldPage() {
@@ -44,168 +42,158 @@ export default function NewWorldPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
     setLoading(true);
+    setError(null);
 
     const supabase = createClient();
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
-      setError('You must be logged in to create a world');
+      setError('You must be logged in to create a world.');
       setLoading(false);
       return;
     }
 
-    const { data, error } = await supabase
+    const { data, error: insertError } = await supabase
       .from('worlds')
       .insert({
-        user_id: user.id,
         name,
         genre: genre || null,
         tone: tone || null,
         description: description || null,
+        user_id: user.id,
       })
       .select()
       .single();
 
-    if (error) {
-      setError(error.message);
+    if (insertError) {
+      setError(insertError.message);
       setLoading(false);
-    } else if (data) {
+    } else {
       router.push(`/worlds/${data.id}`);
     }
   };
 
   return (
-    <div className="flex">
+    <div className="flex min-h-screen bg-[var(--bg-primary)]">
       <Sidebar />
-      
       <main className="flex-1 ml-64 p-8">
-        {/* Header */}
-        <div className="mb-8">
+        <div className="max-w-2xl mx-auto">
+          {/* Back link */}
           <Link 
             href="/dashboard" 
-            className="inline-flex items-center gap-2 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] mb-4 transition-colors"
+            className="inline-flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] mb-8 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Worlds
+            Back to Dashboard
           </Link>
-          <h1 className="font-display text-3xl font-semibold text-[var(--color-ink)]">
-            Create a New World
-          </h1>
-          <p className="text-[var(--color-ink-muted)] mt-1">
-            Set the foundation for your worldbuilding journey
-          </p>
-        </div>
 
-        {/* Form */}
-        <div className="max-w-2xl">
-          <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-[var(--border)] p-8">
+          {/* Header */}
+          <div className="text-center mb-10 animate-fade-in-up">
+            <div className="w-20 h-20 rounded-2xl bg-[var(--accent-primary)] flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <Globe className="h-10 w-10 text-white" />
+            </div>
+            <h1 className="font-serif text-3xl font-semibold text-[var(--text-primary)] mb-3">
+              Create a New World
+            </h1>
+            <p className="text-[var(--text-muted)] max-w-md mx-auto">
+              Give your world a name and set its tone. You can always change these later.
+            </p>
+          </div>
+
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="card p-8 animate-fade-in-up delay-1">
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">
                 {error}
               </div>
             )}
 
-            {/* Name */}
-            <div className="mb-6">
-              <label htmlFor="name" className="block text-sm font-medium text-[var(--color-ink)] mb-2">
-                World Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-[var(--color-parchment)] border border-[var(--border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] focus:border-transparent"
-                placeholder="e.g., The Realm of Eldoria"
-              />
-            </div>
-
-            {/* Genre */}
-            <div className="mb-6">
-              <label htmlFor="genre" className="block text-sm font-medium text-[var(--color-ink)] mb-2">
-                Genre
-              </label>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {genres.map((g) => (
-                  <button
-                    key={g}
-                    type="button"
-                    onClick={() => setGenre(g)}
-                    className={`px-3 py-1.5 text-sm rounded-full transition-colors ${
-                      genre === g
-                        ? 'bg-[var(--color-gold-dark)] text-white'
-                        : 'bg-[var(--color-parchment-dark)] text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment-darker)]'
-                    }`}
-                  >
-                    {g}
-                  </button>
-                ))}
+            <div className="space-y-6">
+              {/* World Name */}
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
+                  World Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="w-full px-4 py-3.5 rounded-xl"
+                  placeholder="The Realm of Eldoria..."
+                />
               </div>
-              <input
-                id="genre"
-                type="text"
-                value={genre}
-                onChange={(e) => setGenre(e.target.value)}
-                className="w-full px-4 py-3 bg-[var(--color-parchment)] border border-[var(--border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] focus:border-transparent"
-                placeholder="Or type a custom genre..."
-              />
-            </div>
 
-            {/* Tone */}
-            <div className="mb-6">
-              <label htmlFor="tone" className="block text-sm font-medium text-[var(--color-ink)] mb-2">
-                Tone
-              </label>
-              <div className="flex flex-wrap gap-2 mb-2">
-                {tones.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setTone(t)}
-                    className={`px-3 py-1.5 text-sm rounded-full transition-colors ${
-                      tone === t
-                        ? 'bg-[var(--color-gold-dark)] text-white'
-                        : 'bg-[var(--color-parchment-dark)] text-[var(--color-ink-muted)] hover:bg-[var(--color-parchment-darker)]'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
+              {/* Genre Selection */}
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-primary)] mb-3">
+                  Genre
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {genres.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGenre(genre === g ? '' : g)}
+                      className={`px-4 py-2 rounded-full text-sm transition-all ${
+                        genre === g
+                          ? 'bg-[var(--accent-primary)] text-white shadow-md'
+                          : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]'
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <input
-                id="tone"
-                type="text"
-                value={tone}
-                onChange={(e) => setTone(e.target.value)}
-                className="w-full px-4 py-3 bg-[var(--color-parchment)] border border-[var(--border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] focus:border-transparent"
-                placeholder="Or describe your world's tone..."
-              />
-            </div>
 
-            {/* Description */}
-            <div className="mb-8">
-              <label htmlFor="description" className="block text-sm font-medium text-[var(--color-ink)] mb-2">
-                Description
-              </label>
-              <textarea
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={4}
-                className="w-full px-4 py-3 bg-[var(--color-parchment)] border border-[var(--border)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)] focus:border-transparent resize-none"
-                placeholder="A brief overview of your world..."
-              />
+              {/* Tone Selection */}
+              <div>
+                <label className="block text-sm font-medium text-[var(--text-primary)] mb-3">
+                  Tone
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {tones.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      onClick={() => setTone(tone === t ? '' : t)}
+                      className={`px-4 py-2 rounded-full text-sm transition-all ${
+                        tone === t
+                          ? 'bg-[var(--text-primary)] text-[var(--bg-primary)] shadow-md'
+                          : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]'
+                      }`}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div>
+                <label htmlFor="description" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
+                  Description
+                </label>
+                <textarea
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={4}
+                  className="w-full px-4 py-3.5 rounded-xl"
+                  placeholder="A brief overview of your world... What makes it unique? What stories will unfold here?"
+                />
+              </div>
             </div>
 
             {/* Submit */}
-            <div className="flex items-center gap-4">
+            <div className="mt-8 flex justify-end">
               <button
                 type="submit"
                 disabled={loading || !name.trim()}
-                className="btn btn-primary"
+                className="btn btn-primary px-8 py-3 magic-glow"
               >
                 {loading ? (
                   <>
@@ -219,9 +207,6 @@ export default function NewWorldPage() {
                   </>
                 )}
               </button>
-              <Link href="/dashboard" className="btn btn-secondary">
-                Cancel
-              </Link>
             </div>
           </form>
         </div>
