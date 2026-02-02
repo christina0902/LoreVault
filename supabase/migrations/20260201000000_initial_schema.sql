@@ -1,12 +1,9 @@
 -- LoreVault Database Schema
 -- Run this in your Supabase SQL Editor
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Worlds table
 CREATE TABLE worlds (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   genre TEXT,
@@ -18,7 +15,7 @@ CREATE TABLE worlds (
 
 -- Entities table (characters, locations, factions, items)
 CREATE TABLE entities (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   type TEXT NOT NULL CHECK (type IN ('character', 'location', 'faction', 'item')),
   name TEXT NOT NULL,
@@ -33,7 +30,7 @@ CREATE TABLE entities (
 
 -- Relationships table (links between entities)
 CREATE TABLE relationships (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   from_entity_id UUID NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
   to_entity_id UUID NOT NULL REFERENCES entities(id) ON DELETE CASCADE,
@@ -45,7 +42,7 @@ CREATE TABLE relationships (
 
 -- Timeline events table
 CREATE TABLE events (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   world_id UUID NOT NULL REFERENCES worlds(id) ON DELETE CASCADE,
   date_label TEXT NOT NULL,
   sort_order INTEGER DEFAULT 0,
